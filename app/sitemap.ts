@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${origin}/designs/011-forgegui-study`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${origin}/designs/013-offscript`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${origin}/designs/012-seaart-study`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${origin}/designs/014-oddity-md`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${origin}/studies/014-oddity-md`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${origin}/studies/003-granola-homepage`, changeFrequency: "monthly", priority: 0.7 },
   ];
 }

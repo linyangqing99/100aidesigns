@@ -12,6 +12,7 @@ The project is inspired by the discovery and distribution model of [21st.dev](ht
 - 011 ForgeGUI Homepage Study — attributed visual and interaction reproduction
 - 012 SeaArt Homepage Study — attributed Chinese creator-community homepage reproduction
 - 013 OFFSCRIPT — original fictional studio with generated concept imagery and a downloadable creative brief
-- 004–010 and 014–100 — planned through a 10-family research matrix
+- 014 ODDITY.md — original creative-practice notebook with cinematic scenes and a Markdown edition
+- 004–010 and 015–100 — planned through a 10-family research matrix
 
 See `docs/UI-SYSTEM.md` for the enforced site-wide interface contract, plus `docs/ARCHITECTURE.md` and `docs/ROADMAP-100.md` for the product structure and release plan.

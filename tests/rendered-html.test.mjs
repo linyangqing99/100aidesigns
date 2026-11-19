@@ -23,10 +23,11 @@ test("home and all released design details render the collection shell", async (
     render("/designs/011-forgegui-study"),
     render("/designs/012-seaart-study"),
     render("/designs/013-offscript"),
+    render("/designs/014-oddity-md"),
   ]);
   for (const response of responses) assert.equal(response.status, 200);
-  const [home, lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript] = await Promise.all(responses.map((response) => response.text()));
-  for (const html of [home, lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript]) {
+  const [home, lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity] = await Promise.all(responses.map((response) => response.text()));
+  for (const html of [home, lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity]) {
     assert.match(html, /100 AI Designs home/);
     assert.match(html, /GITHUB/);
     assert.match(html, /Inspired by the discovery model/);
@@ -35,7 +36,7 @@ test("home and all released design details render the collection shell", async (
   assert.match(home, /Tasteprint/);
   assert.match(home, /href="\/designs\/003-granola-study"/);
   assert.match(home, /Granola Homepage Study/);
-  for (const detail of [lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript]) {
+  for (const detail of [lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity]) {
     assert.match(detail, /PRODUCT MODEL/);
     assert.match(detail, /STYLE DNA/);
     assert.match(detail, /SOURCE &amp; PROMPT/);
@@ -57,7 +58,28 @@ test("home and all released design details render the collection shell", async (
   assert.match(seaartStudy, /seaart\.ai\/zhCN/);
   assert.match(home, /href="\/designs\/012-seaart-study"/);
   assert.match(home, /SeaArt Homepage Study/);
-  assert.match(home, /006 \/ 100/);
+  assert.match(home, /href="\/designs\/014-oddity-md"/);
+  assert.match(oddity, /href="\/studies\/014-oddity-md"/);
+  assert.match(oddity, /href="https:\/\/www\.human-md\.ai\/"/);
+  assert.match(home, /007 \/ 100/);
+});
+
+test("014 exposes a standalone story and a downloadable edition", async () => {
+  const [story, text, download] = await Promise.all([
+    render("/studies/014-oddity-md"),
+    render("/studies/014-oddity-md/read"),
+    render("/studies/014-oddity-md/download"),
+  ]);
+  for (const response of [story, text, download]) assert.equal(response.status, 200);
+  const storyHtml = await story.text();
+  const textHtml = await text.text();
+  const markdown = await download.text();
+  assert.equal((storyHtml.match(/data-oddity-scene=""/g) || []).length, 15);
+  assert.match(textHtml, /href="\/studies\/014-oddity-md\/download"/);
+  assert.match(download.headers.get("content-type"), /^text\/markdown/);
+  assert.equal(download.headers.get("content-disposition"), 'attachment; filename="ODDITY.md"');
+  assert.match(markdown, /^# ODDITY\.md\n/);
+  assert.equal((markdown.match(/^### \d+\./gm) || []).length, 10);
 });
 
 test("013 links the original concept to a deployable specimen with resolvable asset URLs", async () => {

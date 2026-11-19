@@ -410,3 +410,7 @@ a.design-card:hover .design-preview { filter: contrast(1.04) saturate(1.05); }
 .offscript-showcase > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 16px; border-top: var(--rule); font-family: var(--font-geist-mono), monospace; font-size: 9px; letter-spacing: .08em; }
 .offscript-showcase:hover > span { color: var(--blue); }
 @media (max-width: 980px) { .detail-hero .offscript-showcase { margin: 14px 0 0; } }
+
+.preview-oddity { color: #f4eee0; background: #203293 url("/previews/oddity-study.webp") center/cover; }
+.preview-oddity .preview-title, .preview-oddity .preview-ui { display: none; }
+.preview-oddity .design-number { padding: var(--space-1, 4px); background: #203293; }

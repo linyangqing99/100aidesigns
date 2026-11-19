@@ -1,0 +1,22 @@
+{
+  "id": "014",
+  "slug": "014-oddity-md",
+  "name": "ODDITY.md",
+  "status": "live",
+  "family": "Editorial",
+  "source_type": "public-editorial-website-interaction-study",
+  "source_url": "https://www.human-md.ai/",
+  "source_creator": "Briana (Mazzio) May",
+  "source_snapshot_date": "2026-11-19",
+  "specimen_path": "/studies/014-oddity-md",
+  "detail_path": "/designs/014-oddity-md",
+  "live_url": "https://100ai.design/studies/014-oddity-md",
+  "preview_path": "public/previews/oddity-study.webp",
+  "implementation_path": "app/studies/014-oddity-md",
+  "packaged_path": "public/studies/014-oddity-md/",
+  "prompt_status": "documented-not-blind-tested",
+  "asset_provenance": "Original images generated for ODDITY.md. Generation prompts are in art-prompts.json. Font license notices are included in licenses/.",
+  "case_language": "en",
+  "specimen_language": "en",
+  "release_target": "Vercel production on 100ai.design"
+}
