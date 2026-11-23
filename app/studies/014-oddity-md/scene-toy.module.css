@@ -46,37 +46,12 @@
 .piece:focus-visible, .floor:focus-visible { outline: 2px solid #fff6e1; outline-offset: 4px; }
 
 .piece span {
-  position: relative;
   display: block;
-  width: 89%;
-  height: 78%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 33% 24%, #fff9e7d4 0 4%, transparent 30%), radial-gradient(circle at 37% 29%, color-mix(in srgb, var(--piece-color), white 22%), var(--piece-color) 53%, color-mix(in srgb, var(--piece-color), #12061c 54%));
-  box-shadow: inset -2px -3px 6px #14112755, 2px 5px 8px #21162c55;
-}
-
-.piece[data-shape="cone"] span {
-  border-radius: 43% 43% 8% 8%;
-  clip-path: polygon(41% 0, 58% 0, 98% 90%, 86% 100%, 14% 100%, 2% 90%);
-}
-
-.piece[data-shape="bobbin"] span {
-  border-radius: 19% 23% 22% 22%;
-  background: linear-gradient(90deg, #27132955, #fff8e455, transparent 63%, #27132955), repeating-linear-gradient(0deg, var(--piece-color) 0 5px, #a54c76 6px, var(--piece-color) 7px);
-}
-
-.piece[data-shape="pear"] span { width: 70%; border-radius: 42% 45% 52% 53% / 64% 66% 40% 39%; }
-.piece[data-shape="apple"] span { height: 66%; }
-.piece:is([data-shape="apple"], [data-shape="pear"]) span::before {
-  position: absolute;
-  top: -12%;
-  left: 54%;
-  width: 9%;
-  height: 19%;
-  border-radius: 20%;
-  background: #625026;
-  transform: rotate(20deg);
-  content: "";
+  width: 98%;
+  height: 92%;
+  background: var(--piece-art) center bottom / contain no-repeat;
+  filter: drop-shadow(2px 5px 4px #21162c66);
+  pointer-events: none;
 }
 
 .floor {

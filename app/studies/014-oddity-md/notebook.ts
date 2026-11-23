@@ -14,6 +14,14 @@ export const opening = [
   "I started giving those things ten minutes at the worktable. A few became real projects. Most gave me a better question to bring back on Monday.",
 ] as const;
 
+const firstIntroSentence = "The best thing in my notebook rarely survives a brief.";
+
+export const introCuts = [
+  firstIntroSentence,
+  opening[0].slice(firstIntroSentence.length).trimStart(),
+  opening[1],
+] as const;
+
 export const invitation = "Pick something you can touch, change, or show today. Put the result somewhere you can find it tomorrow.";
 
 export const experiments = [
@@ -97,6 +105,19 @@ export const experiments = [
     ],
     color: "#d0a644",
   },
+] as const;
+
+export const chapterCuts = [
+  { insert: "“The handle", origin: "76% 53%", scale: 1.24, x: "-2%", y: "-1%", accent: "#ffbb9d", time: ".68s", turn: ".15deg", saturation: 1.10 },
+  { insert: "Write where", origin: "80% 45%", scale: 1.32, x: "-3%", y: "1%", accent: "#fff0ac", time: ".39s", turn: "-.35deg", saturation: 1.20 },
+  { insert: "Pin both", origin: "58% 55%", scale: 1.27, x: "1.5%", y: "-1%", accent: "#efc6f3", time: ".22s", turn: "0deg", saturation: 1.02 },
+  { insert: "Notice where", origin: "80% 67%", scale: 1.20, x: "-2.5%", y: "-2%", accent: "#f5cb9e", time: ".94s", turn: ".55deg", saturation: .94 },
+  { insert: "See whether", origin: "62% 56%", scale: 1.19, x: "0%", y: "2%", accent: "#ffcf9f", time: ".81s", turn: "1deg", saturation: 1.14 },
+  { insert: "Draw the whole", origin: "70% 30%", scale: 1.22, x: "2%", y: "1.5%", accent: "#f7dea4", time: ".47s", turn: "-1.1deg", saturation: .95 },
+  { insert: "Tell them", origin: "91% 61%", scale: 1.32, x: "-1%", y: "-1%", accent: "#fcb1c6", time: ".29s", turn: "-.4deg", saturation: 1.23 },
+  { insert: "If the boring", origin: "65% 56%", scale: 1.15, x: "3.5%", y: "1%", accent: "#ffe69e", time: "1.16s", turn: ".65deg", saturation: 1.16 },
+  { insert: "Give the odd", origin: "78% 34%", scale: 1.18, x: "0%", y: "-2%", accent: "#ffbaac", time: ".71s", turn: "-.5deg", saturation: 1.12 },
+  { insert: "Write what", origin: "86% 49%", scale: 1.25, x: "-4%", y: "0%", accent: "#ffdb92", time: ".91s", turn: "0deg", saturation: 1.05 },
 ] as const;
 
 export const notes = [

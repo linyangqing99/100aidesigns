@@ -27,7 +27,7 @@ const prompt = `Create an interactive notebook called ODDITY.md about small expe
 
 Write ten grounded entries around actions a visitor can actually try. Give the notebook an introduction, a closing checklist and a final note. Use the same editorial source for the cinematic beats, index labels and full-text Markdown edition.
 
-Set each beat inside a full-bleed studio tableau. Use one deeply saturated wall, a low floor line, open space for legible copy and an original photographed or generated prop. Give the opening scene one oversized cream title on cobalt with an orange dot and a narrow serif file suffix. Use short, high-contrast lines that stay readable on a phone.
+Stage each beat in a full-bleed room with a saturated wall and open space for the copy. Separate the opening room from the figure so the title, scenery, and actor can move at different speeds. Reveal part of the cast inside oversized type on cobalt, then cut to the same faces rising behind a table on pink. Give chapter copy three beats with time to read each one. Use short, high-contrast lines that stay readable on a phone.
 
 Implement manual scroll and keyboard progression and a separate Watch mode with enough time to read each beat. Keep a compact HUD with a return-to-start control and the current chapter. Let the illustrated index jump directly to every section. Pause playback behind the index and resume when the visitor returns. Add small tactile interactions to selected chapters, including draggable props and a floor that drops a dancing top when activated. Provide a scrollable Markdown reader, a real file download, and a direct plain-text route.
 
@@ -38,7 +38,7 @@ Use for authored essays, portfolios with a single narrative, and exhibition stor
 const styleNotes = [
   { label: "STAGE", title: "A room for each idea", text: "Every scene places one prop or figure against a large color field. Leave a quiet part of the frame for the words." },
   { label: "TYPE", title: "The name belongs to the scene", text: "The opening title sits above the set. Small monospaced labels give the journal its file-like rhythm." },
-  { label: "MOTION", title: "Let readers set the pace", text: "Manual progression and Watch move through the same sequence. Each section has time to read before the next appears." },
+  { label: "MOTION", title: "Use a cut to change the thought", text: "The layered cover gives way to a cast revealed inside giant type. Chapters use distinct changes in camera framing and typography to give each idea a second beat." },
   { label: "INDEX", title: "Make chapters recognizable", text: "Painted backdrops and cream photo cards give the reader a visual memory of each stop. A dot marks the current scene." },
   { label: "READING", title: "Treat the file as a real format", text: "The original prose also lives in a selectable text view and a Markdown file readers can download and keep." },
   { label: "ACCESS", title: "Keep the story within reach", text: "The journal supports keyboard reading, narrow layouts, and a plain-text entry point when reduced motion is preferred." },
@@ -92,10 +92,10 @@ export default function OddityDetailPage() {
           copyLabel: "COPY REFERENCE NOTES",
         }}
         prompt={prompt}
-        promptStatus={{ version: "DOCUMENTED V1.0", state: "BLIND REPRODUCTION PENDING", note: "This prompt describes the implemented study. Independent reproduction remains untested." }}
+        promptStatus={{ version: "DOCUMENTED V1.1", state: "BLIND REPRODUCTION PENDING", note: "This prompt describes the implemented study. Independent reproduction remains untested." }}
         transformations={[
           { label: "WRITTEN", title: "A new notebook", description: "The chapter examples move from picking one question to showing a rough draft and keeping the scraps from an experiment." },
-          { label: "ILLUSTRATED", title: "A new set of rooms", description: "Original generated tableaux use bold, textured walls, handmade props and figures staged around the copy." },
+          { label: "ILLUSTRATED", title: "A cast that carries across cuts", description: "Generated backdrops and transparent figures let the striped lead change pose. The same four cutouts appear inside the introduction’s letters and at its table." },
           { label: "BUILT", title: "Two ways to read", description: "The same text powers the cinematic experience and the downloadable file." },
         ]}
       />

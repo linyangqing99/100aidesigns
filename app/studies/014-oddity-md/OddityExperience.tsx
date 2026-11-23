@@ -13,13 +13,14 @@ import { Credits, Wordmark } from "./NotebookText";
 import { SceneToy } from "./SceneToy";
 import {
   artPath,
+  chapterCuts,
   closing,
   coverLines,
   experiments,
+  introCuts,
   invitation,
   markdown,
   notes,
-  opening,
   scenes,
   studyPath,
 } from "./notebook";
@@ -30,6 +31,14 @@ const reduceMotion = "(prefers-reduced-motion: reduce)";
 const sectionAttribute = "[data-oddity-scene]";
 const goForward = ["ArrowDown", "PageDown", " "];
 const goBack = ["ArrowUp", "PageUp"];
+const coverFiles = ["cover-plate.webp", "lead-01.webp", "lead-02.webp", "lead-03.webp"] as const;
+const cuts = [0, 0.36, 0.72] as const;
+const noteCuts = [0, 0.55] as const;
+const handleTravel = 0.02;
+const introArt = Object.fromEntries(Array.from({ length: 4 }, (_, index) => [
+  `--cast-0${index + 1}`,
+  `url("${artPath}/intro-face-0${index + 1}.webp")`,
+])) as CSSProperties;
 
 type Wipe = { x: number; y: number; color: string; key: number };
 
@@ -46,12 +55,14 @@ function Section({
   scene,
   className = "",
   children,
-  beat = false,
+  cutCount,
+  style,
 }: {
   scene: (typeof scenes)[number];
   className?: string;
   children: ReactNode;
-  beat?: boolean;
+  cutCount?: 2 | 3;
+  style?: CSSProperties;
 }) {
   return (
     <section
@@ -59,8 +70,8 @@ function Section({
       id={scene.id}
       aria-labelledby={`${scene.id}-heading`}
       data-oddity-scene=""
-      data-has-beat={beat ? "" : undefined}
-      style={{ "--scene-color": scene.color } as CSSProperties}
+      data-cut-count={cutCount}
+      style={{ "--scene-color": scene.color, ...style } as CSSProperties}
     >
       {children}
     </section>
@@ -73,6 +84,53 @@ function shouldFollowLink(event: MouseEvent<HTMLAnchorElement>) {
 
 function sceneOffset(section: HTMLElement) {
   return section.getBoundingClientRect().top + window.scrollY;
+}
+
+function cutOffsets(section: HTMLElement) {
+  return section.dataset.cutCount === "3" ? cuts : section.dataset.cutCount === "2" ? noteCuts : [0];
+}
+
+function clampProgress(value: number) {
+  return Math.max(0, Math.min(1, value));
+}
+
+function storyStops(chapters: HTMLElement[], motion: boolean) {
+  const viewport = window.innerHeight;
+  return chapters.flatMap((chapter) => {
+    const top = sceneOffset(chapter);
+    const travel = chapter.offsetHeight - viewport;
+    return motion && travel > 60 ? cutOffsets(chapter).map((cut) => top + travel * cut) : [top];
+  });
+}
+
+function watchHold(story: HTMLElement) {
+  const scene = story.querySelector<HTMLElement>(`${sectionAttribute}[data-active]`);
+  const copy = scene?.querySelector<HTMLElement>(`[data-beat-copy="${scene.dataset.beat}"]`);
+  const words = Number(copy?.dataset.words || 16);
+  return Math.min(8200, Math.max(3400, 1100 + words * 240));
+}
+
+function WordBeat({ text, beat }: { text: string; beat: number }) {
+  const words = text.split(" ");
+  return (
+    <p data-beat-copy={beat} data-words={words.length}>
+      <span className={styles.voiceText}>{text}</span>
+      <span className={styles.maskedWords} aria-hidden="true">
+        {words.map((word, index) => (
+          <span key={index} className={styles.wordSlot} style={{ "--word-delay": `${Math.min(390, index * 23)}ms` } as CSSProperties}>
+            <span className={styles.word}>{word}</span>{" "}
+          </span>
+        ))}
+      </span>
+    </p>
+  );
+}
+
+function ChapterProp({ chapter }: { chapter: number }) {
+  if (chapter === 1) return <span className={styles.rollingBall} aria-hidden="true" />;
+  if (chapter === 2) return <span className={styles.magnifier} aria-hidden="true"><span /></span>;
+  if (chapter === 9) return <span className={styles.floatingBalloon} aria-hidden="true" />;
+  return null;
 }
 
 function setReaderAddress(reading: boolean) {
@@ -93,6 +151,7 @@ export function OddityExperience() {
   const timer = useRef<number>(undefined);
   const audio = useRef<AudioContext>(null);
   const [current, setCurrent] = useState(0);
+  const [coverLayersReady, setCoverLayersReady] = useState(false);
   const [watching, setWatching] = useState(false);
   const [sound, setSound] = useState(false);
   const [selectedCard, setSelectedCard] = useState<string>();
@@ -108,8 +167,26 @@ export function OddityExperience() {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia(reduceMotion).matches ||
+        window.matchMedia("(max-width: 820px) and (orientation: portrait)").matches) return;
+    let alive = true;
+    const layers = coverFiles.map((file) => {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = `${artPath}/${file}`;
+      return image.decode();
+    });
+    void Promise.all(layers).then(
+      () => { if (alive) setCoverLayersReady(true); },
+      () => {},
+    );
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
     const story = main.current;
     if (!story) return;
+    story.setAttribute("data-ready", "");
     const chapters = Array.from(story.querySelectorAll<HTMLElement>(sectionAttribute));
     const motion = window.matchMedia(reduceMotion);
     const parameters = new URLSearchParams(window.location.search);
@@ -125,12 +202,25 @@ export function OddityExperience() {
       for (const [index, { height, top }] of positions.entries()) {
         const chapter = chapters[index];
         if (top <= threshold) active = index;
-        if ("hasBeat" in chapter.dataset && top < viewport && top > -height) {
-          const distance = Math.max(1, height - viewport);
-          const beat = -top / distance >= 0.52 ? "2" : "1";
-          if (chapter.dataset.beat !== beat) chapter.dataset.beat = beat;
+        if (motion.matches) {
+          chapter.removeAttribute("data-beat");
+          if (index === 0) chapter.style.removeProperty("--travel");
+          continue;
         }
+        if (top >= viewport || top <= -height) continue;
+        const travel = height - viewport;
+        const position = clampProgress(-top / Math.max(1, travel));
+        if (index === 0) {
+          chapter.style.setProperty("--travel", position.toFixed(3));
+          const take = position < 0.31 ? "1" : position < 0.64 ? "2" : "3";
+          if (chapter.dataset.take !== take) chapter.dataset.take = take;
+        }
+        if (!chapter.dataset.cutCount || travel <= 60) continue;
+        const offset = cutOffsets(chapter).findLastIndex((stop) => position >= stop - handleTravel);
+        const beat = String(offset + 1);
+        if (chapter.dataset.beat !== beat) chapter.dataset.beat = beat;
       }
+      for (const [index, chapter] of chapters.entries()) chapter.toggleAttribute("data-active", index === active);
       setCurrent(active);
       const distance = document.documentElement.scrollHeight - viewport;
       progress.current?.style.setProperty("--reading-progress", String(distance ? window.scrollY / distance : 0));
@@ -161,13 +251,7 @@ export function OddityExperience() {
       setWatching(false);
       if (nativeKeys) return;
       event.preventDefault();
-      const points = chapters.flatMap((chapter) => {
-        const start = sceneOffset(chapter);
-        const distance = chapter.offsetHeight - window.innerHeight;
-        return "hasBeat" in chapter.dataset && !motion.matches && distance > 64
-          ? [start, start + distance * 0.63]
-          : [start];
-      });
+      const points = storyStops(chapters, !motion.matches);
       const position = window.scrollY;
       const destination = backwards
         ? points.findLast((point) => point < position - 16)
@@ -183,6 +267,7 @@ export function OddityExperience() {
     schedulePosition();
     window.addEventListener("scroll", schedulePosition, { passive: true });
     window.addEventListener("resize", schedulePosition);
+    motion.addEventListener("change", schedulePosition);
     window.addEventListener("wheel", stopOnUserScroll, { passive: true });
     window.addEventListener("touchmove", stopOnUserScroll, { passive: true });
     window.addEventListener("keydown", navigateByKey);
@@ -192,6 +277,7 @@ export function OddityExperience() {
       window.clearTimeout(timer.current);
       window.removeEventListener("scroll", schedulePosition);
       window.removeEventListener("resize", schedulePosition);
+      motion.removeEventListener("change", schedulePosition);
       window.removeEventListener("wheel", stopOnUserScroll);
       window.removeEventListener("touchmove", stopOnUserScroll);
       window.removeEventListener("keydown", navigateByKey);
@@ -202,25 +288,54 @@ export function OddityExperience() {
   }, [showText]);
 
   useEffect(() => {
-    if (!watching) return;
+    if (!watching || !main.current) return;
+    const story = main.current;
+    const chapters = Array.from(story.querySelectorAll<HTMLElement>(sectionAttribute));
+    const motion = window.matchMedia(reduceMotion);
     let frame = 0;
     let previous = 0;
-    let target = window.scrollY;
-    const motion = window.matchMedia(reduceMotion);
+    let elapsed = 0;
+    let waiting = window.scrollY < 8 ? 80 : watchHold(story);
+    let from = window.scrollY;
+    let target: number | undefined;
 
     function advance(time: number) {
-      const elapsed = previous ? Math.min(time - previous, 32) : 0;
+      if (motion.matches) {
+        setWatching(false);
+        return;
+      }
+      const delta = previous ? Math.min(time - previous, 48) : 0;
       previous = time;
+
       if (index.current?.open || reader.current?.open || timer.current !== undefined || document.hidden) {
-        target = window.scrollY;
+        if (Math.abs(window.scrollY - from) > 14) {
+          from = window.scrollY;
+          target = undefined;
+          elapsed = 0;
+          waiting = watchHold(story);
+        }
       } else {
-        const viewport = window.innerHeight;
-        const end = document.documentElement.scrollHeight - viewport;
-        target = Math.max(window.scrollY, target) + viewport * elapsed / 13400;
-        window.scrollTo({ top: Math.min(target, end), behavior: "instant" });
-        if (target >= end || motion.matches) {
-          setWatching(false);
-          return;
+        elapsed += delta;
+        if (elapsed >= waiting && target === undefined) {
+          from = window.scrollY;
+          const end = document.documentElement.scrollHeight - window.innerHeight;
+          target = storyStops(chapters, true).find((point) => point > from + 16) ?? end;
+          target = Math.min(target, end);
+          if (target <= from + 1) {
+            setWatching(false);
+            return;
+          }
+        }
+        if (target !== undefined) {
+          const fraction = clampProgress((elapsed - waiting) / (from < 8 ? 1050 : 610));
+          const ease = fraction * fraction * (3 - 2 * fraction);
+          window.scrollTo({ top: from + (target - from) * ease, behavior: "instant" });
+          if (fraction === 1) {
+            from = target;
+            target = undefined;
+            elapsed = 0;
+            waiting = watchHold(story);
+          }
         }
       }
       frame = window.requestAnimationFrame(advance);
@@ -373,26 +488,51 @@ export function OddityExperience() {
 
       <main ref={main} className={styles.story}>
         <Section scene={scenes[0]} className={styles.cover}>
-          <picture>
-            <source media="(max-width: 820px) and (orientation: portrait)" srcSet={`${artPath}/hero-portrait.webp`} />
-            <Art file="hero.webp" cover />
-          </picture>
-          <h1 className={styles.coverTitle} id="cover-heading" tabIndex={-1}>ODDITY<span className={styles.coverDot}>.</span><em>md</em></h1>
-          <div className={styles.coverCopy}>
-            {coverLines.map((line) => <p key={line}><span aria-hidden="true">&gt; </span>{line}</p>)}
-          </div>
-          <div className={styles.coverFoot}>
-            <Credits />
-            <time dateTime="2026-11-19">19 Nov 2026</time>
-            <a className={styles.scrollCue} href="#the-notebook" onClick={(event) => jumpTo(scenes[1], event, false)}><span aria-hidden="true">↓</span> scroll</a>
+          <div className={styles.coverStage}>
+            <picture>
+              <source media="(max-width: 820px) and (orientation: portrait)" srcSet={`${artPath}/hero-portrait.webp`} />
+              <Art file="hero.webp" cover />
+            </picture>
+            {coverLayersReady && (
+              <div className={styles.coverLayers} aria-hidden="true">
+                <Art file={coverFiles[0]} />
+                <div className={styles.coverWingLeft}><Art file={coverFiles[0]} /></div>
+                <div className={styles.coverWingRight}><Art file={coverFiles[0]} /></div>
+                <div className={styles.coverLead}>
+                  {coverFiles.slice(1).map((file) => <Art key={file} file={file} />)}
+                </div>
+              </div>
+            )}
+            <h1 className={styles.coverTitle} id="cover-heading" tabIndex={-1}>ODDITY<span className={styles.coverDot}>.</span><em>md</em></h1>
+            <div className={styles.coverCopy}>
+              {coverLines.map((line) => <p key={line}><span aria-hidden="true">&gt; </span>{line}</p>)}
+            </div>
+            <div className={styles.coverFoot}>
+              <Credits />
+              <time dateTime="2026-11-19">19 Nov 2026</time>
+              <a className={styles.scrollCue} href="#the-notebook" onClick={(event) => jumpTo(scenes[1], event, false)}><span aria-hidden="true">↓</span> scroll</a>
+            </div>
+            <span className={styles.coverDirector} aria-hidden="true" />
           </div>
         </Section>
 
-        <Section scene={scenes[1]} className={styles.intro} beat>
+        <Section scene={scenes[1]} className={styles.intro} cutCount={3} style={introArt}>
           <div className={styles.introStage}>
-            <h2 id="the-notebook-heading" tabIndex={-1}><span>odd</span> things<em>.</em></h2>
+            <h2 className={styles.introWords} id="the-notebook-heading" tabIndex={-1}>
+              <span className={styles.voiceText}>Odd things</span>
+              <span className={styles.oddGlyph} aria-hidden="true">odd</span>
+              <span className={styles.thingsGlyph} aria-hidden="true">things</span>
+            </h2>
+            <div className={styles.tableau} aria-hidden="true">
+              <span className={styles.questionsGlyph}>questions</span>
+              <div className={styles.tableCast}>
+                {[1, 2, 3, 4].map((person) => <div key={person} style={{ "--person": person } as CSSProperties}><Art file={`intro-face-0${person}.webp`} /></div>)}
+              </div>
+              <div className={styles.tableEdge} />
+            </div>
             <div className={styles.introCopy}>
-              {opening.map((paragraph, index) => <p data-beat-copy={index + 1} key={paragraph}>{paragraph}</p>)}
+              <span className={styles.directorDot} aria-hidden="true" />
+              {introCuts.map((text, index) => <WordBeat text={text} beat={index + 1} key={text} />)}
             </div>
           </div>
         </Section>
@@ -409,14 +549,30 @@ export function OddityExperience() {
           const chapter = index + 1;
           const sceneIndex = index + 3;
           const scene = scenes[sceneIndex];
+          const direction = chapterCuts[index];
+          const cut = body[0].indexOf(direction.insert);
+          const lines = [body[0].slice(0, cut).trimEnd(), body[0].slice(cut), body[1]];
+
           return (
-            <Section key={scene.id} scene={scene} className={styles.chapter} beat>
+            <Section key={scene.id} scene={scene} className={styles.chapter} cutCount={3} style={{
+              "--camera-origin": direction.origin,
+              "--camera-scale": direction.scale,
+              "--camera-x": direction.x,
+              "--camera-y": direction.y,
+              "--camera-time": direction.time,
+              "--camera-turn": direction.turn,
+              "--camera-saturation": direction.saturation,
+              "--scene-accent": direction.accent,
+            } as CSSProperties}>
               <div className={styles.stage}>
-                <Art file={scene.art} />
+                <div className={styles.framing}>
+                  <Art file={scene.art} />
+                  <ChapterProp chapter={chapter} />
+                </div>
                 <div className={styles.stageVeil} />
                 <h2 id={`${scene.id}-heading`} tabIndex={-1}><span aria-hidden="true">###</span> {chapter}. {title}</h2>
                 <div className={styles.stageCopy}>
-                  {body.map((paragraph, beat) => <p data-beat-copy={beat + 1} key={paragraph}>{paragraph}</p>)}
+                  {lines.map((text, beat) => <WordBeat text={text} beat={beat + 1} key={text} />)}
                 </div>
                 {(chapter === 5 || chapter === 9 || chapter === 10) && <SceneToy chapter={chapter} active={current === sceneIndex} />}
               </div>
@@ -424,7 +580,7 @@ export function OddityExperience() {
           );
         })}
 
-        <Section scene={scenes[13]} className={styles.notes} beat>
+        <Section scene={scenes[13]} className={styles.notes} cutCount={2}>
           <div className={styles.stage}>
             <Art file="scene-11.webp" />
             <div className={styles.stageVeil} />
@@ -481,8 +637,8 @@ export function OddityExperience() {
               style={{ "--card-color": scene.color } as CSSProperties}
             >
               <div className={styles.cardImage}>
-                {scene.art === "intro" ? <span className={styles.introThumbnail}>odd things.</span>
-                  : scene.art === "act" ? <><Art file="interstitial.webp" /><span className={styles.actThumbnail}>small<br />experiments</span></>
+                {scene.art === "intro" ? <span className={styles.introThumbnail} aria-hidden="true">odd things.</span>
+                  : scene.art === "act" ? <><Art file="interstitial.webp" /><span className={styles.actThumbnail} aria-hidden="true">small<br />experiments</span></>
                     : <Art file={scene.art} />}
               </div>
               <div className={styles.cardLabel}><em aria-hidden="true">{scene.mark}</em><span>{scene.title}</span></div>

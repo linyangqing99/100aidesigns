@@ -1,18 +1,19 @@
 "use client";
 
 import { type CSSProperties, type MouseEvent, type PointerEvent, useRef, useState } from "react";
+import { artPath } from "./notebook";
 import styles from "./scene-toy.module.css";
 
 const props = {
   5: [
-    { name: "Orange cone", shape: "cone", color: "#e6853a" },
-    { name: "Blue ball", shape: "ball", color: "#294ed6" },
-    { name: "Pink bobbin", shape: "bobbin", color: "#e9a5ba" },
+    { name: "Orange cone", file: "prop-cone.webp" },
+    { name: "Blue ball", file: "prop-ball.webp" },
+    { name: "Pink bobbin", file: "prop-bobbin.webp" },
   ],
   10: [
-    { name: "Red apple", shape: "apple", color: "#a83229" },
-    { name: "Yellow pear", shape: "pear", color: "#d4ab36" },
-    { name: "Blue plum", shape: "ball", color: "#423483" },
+    { name: "Red apple", file: "prop-apple.webp" },
+    { name: "Yellow pear", file: "prop-pear.webp" },
+    { name: "Blue plum", file: "prop-plum.webp" },
   ],
 } as const;
 
@@ -23,7 +24,7 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
 }
 
-function ToyPiece({ name, shape, color, slot }: { name: string; shape: string; color: string; slot: number }) {
+function ToyPiece({ name, file, slot }: { name: string; file: string; slot: number }) {
   const piece = useRef<HTMLButtonElement>(null);
   const grab = useRef<Grab>(null);
   const skipClick = useRef(false);
@@ -96,9 +97,8 @@ function ToyPiece({ name, shape, color, slot }: { name: string; shape: string; c
     ref={piece}
     type="button"
     className={styles.piece}
-    data-shape={shape}
     aria-label={`Toss the ${name.toLowerCase()}`}
-    style={{ "--piece-color": color, "--slot": slot } as CSSProperties}
+    style={{ "--piece-art": `url("${artPath}/${file}")`, "--slot": slot } as CSSProperties}
     onPointerDown={begin}
     onPointerMove={drag}
     onPointerUp={release}
