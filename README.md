@@ -13,6 +13,7 @@ The project is inspired by the discovery and distribution model of [21st.dev](ht
 - 012 SeaArt Homepage Study — attributed Chinese creator-community homepage reproduction
 - 013 OFFSCRIPT — original fictional studio with generated concept imagery and a downloadable creative brief
 - 014 ODDITY.md — original creative-practice notebook with cinematic scenes and a Markdown edition
-- 004–010 and 015–100 — planned through a 10-family research matrix
+- 015 Plotroom — CSV chart studio with live field mapping and SVG export
+- 004–010 and 016–100 — planned through a 10-family research matrix
 
 See `docs/UI-SYSTEM.md` for the enforced site-wide interface contract, plus `docs/ARCHITECTURE.md` and `docs/ROADMAP-100.md` for the product structure and release plan.

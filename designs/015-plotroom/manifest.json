@@ -1,0 +1,21 @@
+{
+  "id": "015",
+  "slug": "015-plotroom",
+  "name": "Plotroom",
+  "status": "live",
+  "family": "Data Dense",
+  "source_type": "open-source-product-workflow-study",
+  "source_url": "https://app.rawgraphs.io/",
+  "source_repository": "https://github.com/rawgraphs/rawgraphs-app",
+  "source_creator": "DensityDesign Research Lab, Calibro, INMAGIK",
+  "specimen_path": "/studies/015-plotroom",
+  "detail_path": "/designs/015-plotroom",
+  "live_url": "https://100ai.design/studies/015-plotroom",
+  "preview_path": "public/previews/plotroom.webp",
+  "implementation_path": "app/studies/015-plotroom",
+  "prompt_status": "documented-not-blind-tested",
+  "asset_provenance": "Original example data and a screenshot of the running Plotroom application.",
+  "case_language": "en",
+  "specimen_language": "en",
+  "release_target": "Vercel production on 100ai.design"
+}

@@ -24,10 +24,11 @@ test("home and all released design details render the collection shell", async (
     render("/designs/012-seaart-study"),
     render("/designs/013-offscript"),
     render("/designs/014-oddity-md"),
+    render("/designs/015-plotroom"),
   ]);
   for (const response of responses) assert.equal(response.status, 200);
-  const [home, lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity] = await Promise.all(responses.map((response) => response.text()));
-  for (const html of [home, lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity]) {
+  const [home, lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity, plotroom] = await Promise.all(responses.map((response) => response.text()));
+  for (const html of [home, lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity, plotroom]) {
     assert.match(html, /100 AI Designs home/);
     assert.match(html, /GITHUB/);
     assert.match(html, /Inspired by the discovery model/);
@@ -36,7 +37,7 @@ test("home and all released design details render the collection shell", async (
   assert.match(home, /Tasteprint/);
   assert.match(home, /href="\/designs\/003-granola-study"/);
   assert.match(home, /Granola Homepage Study/);
-  for (const detail of [lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity]) {
+  for (const detail of [lumen, tasteprint, granolaStudy, forgeguiStudy, seaartStudy, offscript, oddity, plotroom]) {
     assert.match(detail, /PRODUCT MODEL/);
     assert.match(detail, /STYLE DNA/);
     assert.match(detail, /SOURCE &amp; PROMPT/);
@@ -61,7 +62,19 @@ test("home and all released design details render the collection shell", async (
   assert.match(home, /href="\/designs\/014-oddity-md"/);
   assert.match(oddity, /href="\/studies\/014-oddity-md"/);
   assert.match(oddity, /href="https:\/\/www\.human-md\.ai\/"/);
-  assert.match(home, /007 \/ 100/);
+  assert.match(home, /href="\/designs\/015-plotroom"/);
+  assert.match(plotroom, /href="\/studies\/015-plotroom"/);
+  assert.match(home, /008 \/ 100/);
+});
+
+test("015 renders an actual chart with the example data before hydration", async () => {
+  const response = await render("/studies/015-plotroom");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /aria-label="From brief to release · Sankey"/);
+  assert.match(html, /14 of 14 rows used/);
+  assert.match(html, /Export SVG/);
+  await access(new URL("../public/previews/plotroom.webp", import.meta.url));
 });
 
 test("014 exposes a standalone story and a downloadable edition", async () => {

@@ -1,0 +1,33 @@
+.showcase {
+  display: block;
+  align-self: center;
+  min-width: 0;
+  margin-inline-start: var(--space-4, 18px);
+  border: var(--rule);
+  text-decoration: none;
+}
+
+.showcase img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+}
+
+.showcase span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px;
+  border-top: var(--rule);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.showcase:hover span { color: var(--accent-editorial, var(--blue)); }
+
+@media (max-width: 980px) {
+  .showcase { margin: 12px 0 0; }
+}

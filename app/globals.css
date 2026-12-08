@@ -414,3 +414,7 @@ a.design-card:hover .design-preview { filter: contrast(1.04) saturate(1.05); }
 .preview-oddity { color: #f4eee0; background: #203293 url("/previews/oddity-study.webp") center/cover; }
 .preview-oddity .preview-title, .preview-oddity .preview-ui { display: none; }
 .preview-oddity .design-number { padding: var(--space-1, 4px); background: #203293; }
+
+.preview-plotroom { color: #18213b; background: #f5f6fa url("/previews/plotroom.webp") center/cover; }
+.preview-plotroom .preview-title, .preview-plotroom .preview-ui { display: none; }
+.preview-plotroom .design-number { padding: var(--space-1, 4px); background: #f5f6fa; }

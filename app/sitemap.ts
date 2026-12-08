@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${origin}/designs/012-seaart-study`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${origin}/designs/014-oddity-md`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${origin}/studies/014-oddity-md`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${origin}/designs/015-plotroom`, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${origin}/studies/015-plotroom`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${origin}/studies/003-granola-homepage`, changeFrequency: "monthly", priority: 0.7 },
   ];
 }
